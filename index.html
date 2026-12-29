@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="mn" data-mode="story" data-tone="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NC Tower</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="view" tabindex="-1" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="brand" href="#top">NC Tower</a>
+  <div class="bar-actions">
+    <button id="enter" class="btn" type="button" data-t="enter"></button>
+    <div class="lang" role="group" aria-label="Хэл / Language">
+      <button type="button" data-lang="mn" lang="mn">МН</button><button type="button" data-lang="en" lang="en">EN</button>
+    </div>
+  </div>
+</header>
+<main id="story"></main>
+<nav id="ruler" aria-label="Давхар"></nav>
+<section id="walk" hidden aria-label="Walk">
+  <div class="walk-top"><button id="exit" class="btn" type="button" data-t="exit"></button><p id="place" aria-live="polite"></p></div>
+  <canvas id="map" width="270" height="430" aria-hidden="true"></canvas>
+  <p id="hint" data-t="hint"></p>
+  <div id="pad" role="group" aria-label="W A S D">
+    <button type="button" data-k="KeyW">W</button><button type="button" data-k="KeyA">A</button><button type="button" data-k="KeyS">S</button><button type="button" data-k="KeyD">D</button>
+  </div>
+</section>
+<a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+<p id="status" role="status"></p>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

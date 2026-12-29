@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.claude/
+# Raw design exports: regenerate with scripts/facade.py
+data/facade.*

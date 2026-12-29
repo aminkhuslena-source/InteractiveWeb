@@ -1,0 +1,12 @@
+// What makes a floor feel lived in: lamps over the restaurant tables, and doors that open as you walk up to them.
+import * as T from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+export function pendants(spots, y, top, clip) { const g = new T.Group(); if (!spots.length) return g; const h = y + 1.98, M = new T.Matrix4(), part = (geo, mat) => { const m = new T.InstancedMesh(geo, mat, spots.length); spots.forEach(([x, z], i) => m.setMatrixAt(i, M.makeTranslation(x, h, z))); m.computeBoundingSphere(); g.add(m); };
+  const shade = new T.LatheGeometry([[.03, .3], [.05, .27], [.09, .2], [.2, .08], [.235, 0], [.228, 0], [.19, .075], [.08, .19]].map(p => new T.Vector2(...p)), 28), cord = new T.CylinderGeometry(.006, .006, top - h - .3, 5).translate(0, (top - h + .3) / 2, 0), rose = new T.CylinderGeometry(.06, .06, .03, 16).translate(0, top - h - .015, 0);
+  part(mergeGeometries([shade.toNonIndexed(), cord.toNonIndexed(), rose.toNonIndexed()]), new T.MeshStandardMaterial({ color:'#23211f', roughness:.42, metalness:.55, side:T.DoubleSide, clippingPlanes:[clip] }));
+  part(new T.SphereGeometry(.07, 14, 10).translate(0, .07, 0), new T.MeshStandardMaterial({ color:'#fff', emissive:'#ffc37a', emissiveIntensity:3, clippingPlanes:[clip] })); return g; }
+export function doors(scene, spec) { const list = []; spec.forEach((d, i) => { const node = scene.getObjectByName('D' + i); if (!node) return; const pivot = new T.Group(); pivot.position.set(d.p[0], 0, d.p[1]); scene.add(pivot); scene.updateMatrixWorld(true); pivot.attach(node); list.push({ ...d, pivot, k:0, want:0, turn:1, c:[d.p[0] + d.a[0] * d.w / 2, d.p[1] + d.a[1] * d.w / 2] }); });
+  const place = d => { const e = d.k * d.k * (3 - 2 * d.k); if (d.slide) d.pivot.position.set(d.p[0] + d.a[0] * d.slide * e * d.way, 0, d.p[1] + d.a[1] * d.slide * e * d.way); else d.pivot.rotation.y = e * 1.48 * d.turn; };
+  for (const d of list) d.way = -1; // sliding panels move away from the handle, over their fixed neighbour
+  return { list, update(dt, x, z) { let moved = false; for (const d of list) { const r = Math.hypot(x - d.c[0], z - d.c[1]); if (r < 1.9 && !d.want) { d.want = 1; if (d.k < .02) d.turn = (x - d.p[0]) * d.a[1] - (z - d.p[1]) * d.a[0] > 0 ? -1 : 1; } else if (r > 2.7) d.want = 0; // always swings away from the visitor
+        if (d.k !== d.want) { d.k = T.MathUtils.clamp(d.k + Math.sign(d.want - d.k) * dt * 1.9, 0, 1); place(d); moved = true; } } return moved; }, shut() { for (const d of list) { d.k = d.want = 0; place(d); } } }; }

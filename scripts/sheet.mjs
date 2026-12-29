@@ -1,0 +1,2 @@
+import sharp from 'sharp'; const d=process.argv[2];
+for (const [n,fs] of [['a',[1,2,5]],['b',[6,8,17]]]) await sharp({create:{width:2160,height:1500,channels:3,background:'#fff'}}).composite(await Promise.all(fs.map(async(f,i)=>({input:await sharp(`${d}/plan-${f}.png`).extract({left:0,top:0,width:1120,height:1500}).resize({width:710}).toBuffer(),left:i*720,top:0})))).extract({left:0,top:0,width:2160,height:1000}).toFile(`${d}/sheet-${n}.png`).catch(e=>console.log(e.message));
