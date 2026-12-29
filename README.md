@@ -31,5 +31,5 @@ Map data © OpenStreetMap contributors (ODbL); the on-page credit must stay. Ele
 
 ## Publishing
 
-The live site is the `gh-pages` branch, which holds only the built files. `main` holds the source.
+Every push to `main` builds and publishes the site (`.github/workflows/pages.yml`). In Settings > Pages, Source must be "GitHub Actions": with "Deploy from a branch" the raw source replaces the site and the page is blank.
 `data/facade.*` is not in the repository; `scripts/facade.py` writes it from the Rhino file and only `npm run convert` needs it.
