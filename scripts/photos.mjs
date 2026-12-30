@@ -1,0 +1,12 @@
+// Turns the Poly Haven downloads (CC0) into small web files: node scripts/photos.mjs <folder with sky.hdr, wood-color.jpg, ...>
+import fs from 'node:fs'; import sharp from 'sharp'; import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'; import { FloatType } from 'three';
+const D = process.argv[2], out = 'public/textures/', N = 1024, lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, clip = v => Math.max(0, Math.min(255, Math.round(v)));
+const read = async f => (await sharp(`${D}/${f}.jpg`).resize(N, N).removeAlpha().toColourspace('srgb').raw().toBuffer()), save = (b, w, h, f, quality) => sharp(b, { raw:{ width:w, height:h, channels:3 } }).webp({ quality, smartSubsample:true, effort:6 }).toFile(out + f + '.webp').then(i => console.log(f, i.size));
+// Sky: the sun itself is left out (the site moves its own sun), the rest is stored as a square root so soft blues keep their steps
+{ const b = fs.readFileSync(`${D}/sky.hdr`), l = new HDRLoader(); l.type = FloatType; const { data:d, width:w, height:h } = l.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), c = d.length / w / h; let best = 0, at = 0, sum = [0, 0, 0], k = 0; const o = Buffer.alloc(w * h * 3);
+  for (let i = 0; i < w * h; i++) { const y = d[i * c + 1]; if (y > best) { best = y; at = i; } if (i < w * h / 2) { k++; for (let j = 0; j < 3; j++) sum[j] += Math.min(4, d[i * c + j]); } for (let j = 0; j < 3; j++) o[i * 3 + j] = clip(Math.sqrt(Math.min(1, d[i * c + j] / 4)) * 255); }
+  console.log('sky', w, h, 'sun u,v', (at % w) / w, Math.floor(at / w) / h, 'peak', best, 'mean', sum.map(v => v / k)); await save(o, w, h, 'sky', 96); }
+// Surfaces: colour is divided by its average, so the site's own floor and wall colours stay; joints and grain come from the photo
+for (const n of ['wood', 'concrete', 'marble']) { const [c, m, r] = await Promise.all(['color', 'normal', 'rough'].map(k => read(`${n}-${k}`))), mean = [0, 0, 0]; let mr = 0; for (let i = 0; i < N * N; i++) { for (let j = 0; j < 3; j++) mean[j] += lin(c[i * 3 + j]) / N / N; mr += r[i * 3] / N / N; } console.log(n, 'mean', mean, 'rough', mr / 255);
+  const a = Buffer.alloc(N * N * 3), b = Buffer.alloc(N * N * 3); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 3, o = i; for (let j = 0; j < 3; j++) a[o + j] = clip(lin(c[i + j]) / mean[j] * 215); b[o] = 255 - m[i]; b[o + 1] = 255 - m[i + 1]; b[o + 2] = clip(r[i] / mr * 128); }
+  await save(a, N, N, n, 82); await save(b, N, N, n + '-relief', 86); }

@@ -1,0 +1,8 @@
+/** Car, street lamp and their colours as plain numbers, from the website's own shapes: node blender/props.mjs <out folder> */
+import fs from 'node:fs';
+const any = new Proxy(function () {}, { get:(t, k) => k === Symbol.toPrimitive ? () => 0 : any, set:() => true, apply:() => any }); globalThis.document = { createElement:() => ({ getContext:() => any }) }; // only the shapes are needed, not the drawn leaves
+import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const read = f => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); }, kit = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(read('public/models/kit.glb'), '');
+const { props } = await import('../src/props.js'); const g = await props(read('public/models/props.bin'), kit.scene, new T.Texture()), out = {};
+for (const m of g.children) { if (!m.isInstancedMesh || !m.geometry.attributes.color) continue; const f = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, n = f.attributes.position.count, C = f.attributes.color.array, a = { position:f.attributes.position, color:{ array:C.map((v, i) => m.name === 'lamp' ? (C[i - i % 4 + 3] < .25 ? 1 : .3) : v).filter((_, i) => i % 4 < 3) } }; if (/mid|lamp-far/.test(m.name) || out.car && /^car-(hatch|suv)$/.test(m.name)) continue; const key = m.name === 'car-far' ? 'far' : m.name === 'lamp' ? 'lamp' : 'car'; out[key] ??= { p:[...a.position.array].map(v => +v.toFixed(4)), c:[...a.color.array].map(v => +v.toFixed(3)) }; }
+fs.writeFileSync(process.argv[2] + '/props.json', JSON.stringify(out)); console.log(Object.entries(out).map(([k, v]) => k + ' ' + v.p.length / 9));

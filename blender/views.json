@@ -1,0 +1,9 @@
+{
+ "avenue": { "from": [58, 30, -160], "to": [3, 30, 0], "fov": 52, "shift": [0, 0.068], "sun": [28, 62], "exposure": -3 },
+ "evening": { "from": [58, 30, -160], "to": [3, 30, 0], "fov": 52, "shift": [0, 0.068], "sun": [-2, 300], "clouds": 0.2, "night": 1, "glow": 2.6, "ceil": 0.4, "exposure": 0.7 },
+ "street": { "from": [-24, 1.8, -62], "to": [2, 1.8, 0], "fov": 76, "shift": [0, 0.19], "cars": 34, "clear": 14, "sun": [32, 50], "exposure": -3 },
+ "restaurant": { "from": [-7.6, 19.75, -15], "to": [-12.6, 19.5, 3], "floor": 5, "fov": 74, "sun": [30, 260], "exposure": -0.4 },
+ "office": { "from": [-7, 23.95, 16.6], "to": [-14, 23.6, 0], "floor": 6, "fov": 78, "sun": [35, 240], "exposure": -1.2 },
+ "sky": { "from": [-7.6, 63.55, -15], "to": [-13, 63.35, 2], "floor": 17, "fov": 74, "sun": [-1, 290], "night": 1, "exposure": 0.3 },
+ "above": { "from": [-30, 82, 48], "to": [2, 21, 2], "cut": 6, "fov": 62, "shift": [0, -0.035], "sun": [45, 200], "sunpower": 2.5, "sky": 0.75 }
+}

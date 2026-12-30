@@ -3,3 +3,8 @@ dist/
 .claude/
 # Raw design exports: regenerate with scripts/facade.py
 data/facade.*
+# Compiled by Blender from the .osl files
+*.oso
+# The team's review tool stays on the office computer; the public site is built without it
+src/platform.js
+src/platform.css
