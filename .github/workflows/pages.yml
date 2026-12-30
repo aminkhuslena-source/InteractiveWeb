@@ -4,6 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -28,5 +29,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # While Settings > Pages > Source is "Deploy from a branch", GitHub also publishes the raw files on every push.
+      # Wait for that to finish, so the built website goes last. Not needed once the source is "GitHub Actions".
+      - name: Let the branch copy finish first
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 40); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=20" --jq '[.workflow_runs[] | select(.path | startswith("dynamic/pages")) | .status] | if length == 0 then "none" elif all(. == "completed") then "done" else "busy" end' || echo busy)
+            echo "$state"
+            if [ "$state" = done ]; then break; fi
+            if [ "$state" = none ] && [ "$i" -ge 4 ]; then break; fi
+            sleep 5
+          done
       - id: deployment
         uses: actions/deploy-pages@v5
